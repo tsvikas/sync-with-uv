@@ -23,7 +23,7 @@ repos:
   # Sync Python and pre-commit package versions
   # pyproject.toml -> uv.lock
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: "0.13.5"
+    rev: "0.13.10"
     hooks:
       - id: uv-lock
   # uv.lock -> .pre-commit-config.yaml
@@ -109,7 +109,7 @@ repos:
       - id: editorconfig-checker
         exclude_types: [jupyter]
   - repo: https://github.com/google/keep-sorted
-    rev: v0.10.0
+    rev: v0.11.0
     hooks:
       - id: keep-sorted
 
@@ -119,7 +119,7 @@ repos:
     hooks:
       - id: codespell
   - repo: https://github.com/adhtruong/mirrors-typos
-    rev: v1.51.1
+    rev: v1.52.2
     hooks:
       - id: typos
   - repo: local
@@ -190,7 +190,7 @@ repos:
 
   # pyproject.toml
   - repo: https://github.com/henryiii/validate-pyproject-schema-store
-    rev: "2026.10.23"
+    rev: "2026.11.27"
     hooks:
       - id: validate-pyproject
 
@@ -202,7 +202,7 @@ repos:
 
   # GitHub files
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.38.2
+    rev: 0.40.0
     hooks:
       - id: check-dependabot
       - id: check-github-actions
@@ -210,11 +210,11 @@ repos:
       - id: check-readthedocs
   # Maintained fork of rhysd/actionlint (inactive since 2026-04), supports `uses: $/`
   - repo: https://github.com/kjanat/actionlint
-    rev: v1.17.0
+    rev: v1.17.1
     hooks:
       - id: actionlint
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.31.1
+    rev: v1.33.1
     hooks:
       - id: zizmor
 
