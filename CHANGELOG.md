@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 ### Improvements
 
+- Support Python 3.15.
 - Drop the `tomli` dependency in favor of the standard library's `tomllib`.
 
 ### Bug Fixes
