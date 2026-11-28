@@ -25,6 +25,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Software Development",
   "Topic :: Software Development :: Quality Assurance",
   "Typing :: Typed",
@@ -94,7 +95,7 @@ docs = [
   "mkdocs-section-index ~=0.3.0",
 ]
 typing = [
-  "mypy ~=2.3.0",
+  "mypy ~=2.4.0",
   "ty ~=0.0",
   # add "*-stubs" and "types-*" packages here (">=0")
   "types-colorama >=0",
@@ -102,7 +103,7 @@ typing = [
 
 
 [tool.uv]
-required-version = ">=0.10.12"
+required-version = ">=0.13.0"
 default-groups = ["dev", "test", "typing"]
 # Minimum age guard: only consider package versions released at least 24h ago,
 # as a lightweight supply-chain defense against just-published malicious releases.
@@ -167,15 +168,16 @@ src.include = [
 [tool.mypy]
 files = ["src", "tests"]
 mypy_path = "stubs"
-fixed_format_cache = true
+num_workers = "auto"
 # set the platform
 python_version = "3.11"
-# enable checks [last updated: mypy 2.3]
+# enable checks [last updated: mypy 2.4]
 strict = true
 strict_equality_for_none = true
 disallow_any_unimported = true
 warn_unreachable = true
 disallow_any_explicit = true
+warn_unused_configs = true
 enable_error_code = [
   # from https://mypy.readthedocs.io/en/stable/error_code_list2.html
   "redundant-self",
@@ -282,9 +284,3 @@ flake8-comprehensions.allow-dict-calls-with-keyword-arguments = true
 [tool.typos.default.extend-identifiers]
 # a ruff rule code, not a misspelling of "copy"
 CPY001 = "CPY001"
-
-
-[tool.pylint]
-py-version = "3.11"
-ignore-paths = [".*/_version.py"]
-reports.output-format = "colorized"

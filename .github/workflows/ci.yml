@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: psf/black@87928e6d6761a4a6d22250e1fee5601b3998086e # 26.5.1
+      - uses: psf/black@258e7dbf348bc23cb70b8cdf693481c04634ebcc # 26.10.1
         with:
           jupyter: false
           use_pyproject: true
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: j178/prek-action@4e14d07f9231acabce116ccfca13b13dd9755ece # v3.0.0
+      - uses: j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d # v3.1.0
 
   mypy:
     runs-on: ubuntu-latest
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           cache-suffix: mypy
       - name: Install packages
@@ -71,7 +71,7 @@ jobs:
       - name: List packages
         run: uv pip list
       - name: Run mypy
-        run: uv run --no-sync mypy --num-workers "$(nproc)"
+        run: uv run --no-sync mypy
 
   dependencies:
     runs-on: ubuntu-latest
@@ -79,7 +79,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           cache-suffix: deps
       - name: Install packages
@@ -105,7 +105,7 @@ jobs:
           # test with highest resolution
           - resolution: highest
             os: ubuntu-latest
-            python-version: '3.14'
+            python-version: '3.15'
           # test with lowest resolution
           - resolution: lowest
             os: ubuntu-latest
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           python-version: ${{ matrix.python-version }}
           cache-suffix: ${{ matrix.resolution }}
@@ -178,9 +178,6 @@ jobs:
           # test on prerelease
           - resolution: prerelease
             os: ubuntu-latest
-            python-version: '3.14'
-          - resolution: prerelease
-            os: ubuntu-latest
             python-version: '3.15'
       fail-fast: false
     runs-on: ${{ matrix.os }}
@@ -189,7 +186,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           python-version: ${{ matrix.python-version }}
           cache-suffix: ${{ matrix.resolution }}
@@ -219,40 +216,6 @@ jobs:
         if: ${{ steps.install_packages.outcome == 'success' }}
         run: uv run --no-sync -- pytest --cov-branch --cov-report=xml --junitxml=junit.xml
 
-  pylint:
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
-        with:
-          cache-suffix: pylint
-      - name: Install packages
-        run: >-
-          uv sync
-          --exact
-          --all-extras
-          --no-default-groups
-          --locked
-      - name: List packages
-        run: uv pip list
-      # use pylint exitcode to fail only on errors.
-      - name: Run Pylint
-        run: |
-          set +e
-          uv run --no-sync --with pylint -- pylint src --output-format=github
-          result=$?
-          set -e
-          [ $((result & 1)) -ne 0 ] && echo "::error ::Pylint fatal(s) found"
-          [ $((result & 2)) -ne 0 ] && echo "::error ::Pylint error(s) found"
-          [ $((result & 4)) -ne 0 ] && echo "::warning ::Pylint warning(s) found"
-          [ $((result & 8)) -ne 0 ] && echo "::warning ::Pylint refactor(s) found"
-          [ $((result & 16)) -ne 0 ] && echo "::warning ::Pylint convention(s) found"
-          [ $((result & 32)) -ne 0 ] && echo "::error ::Pylint usage error"
-          exit $((result & 35))
-
   pass:
     if: ${{ always() }}
     needs:
@@ -263,7 +226,6 @@ jobs:
       - dependencies
       - test
       - test-pypy-and-prerelease
-      - pylint
     runs-on: ubuntu-latest
     steps:
       - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0

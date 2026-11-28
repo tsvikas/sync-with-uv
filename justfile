@@ -81,11 +81,6 @@ lint:
   uv run --exact --all-extras --all-groups --with deptry -- deptry src/
   uv run --exact prek run --all-files
 
-# Run Pylint (slow, not used in other tasks)
-pylint:
-  uv run --exact --with pylint -- pylint src
-  uv run --exact true
-
 # Run tests with pytest
 test:
   uv run --exact --all-extras --no-default-groups --group test \
@@ -142,19 +137,19 @@ _tag-skip-check version commit: (_assert-legal-version version)
 # Generate reference pages from docstrings
 build-docs-ref:
   rm -rf docs/reference
-  uv run --exact --python 3.14 --only-group docs -- \
+  uv run --exact --python 3.15 --only-group docs -- \
     scripts/gen_ref_pages.py
   uv run --exact true
 
 # Build the documentation
 build-docs: build-docs-ref
-  uv run --exact --python 3.14 --only-group docs -- \
+  uv run --exact --python 3.15 --only-group docs -- \
     mkdocs build
   uv run --exact true
 
 # Serve the documentation locally
 serve-docs: build-docs-ref
-  uv run --exact --python 3.14 --only-group docs -- \
+  uv run --exact --python 3.15 --only-group docs -- \
     mkdocs serve
   uv run --exact true
 

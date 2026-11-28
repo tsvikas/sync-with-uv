@@ -169,7 +169,7 @@ repos:
       - id: ruff-check
         types_or: [python, pyi, jupyter, pyproject]
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.3.1
+    rev: v2.4.1
     hooks:
       - id: mypy
         name: mypy (without imports)
@@ -193,6 +193,9 @@ repos:
     rev: "2026.11.27"
     hooks:
       - id: validate-pyproject
+        # TODO: drop `args` once SchemaStore's mypy schema accepts
+        #   `num_workers = "auto"` (new in mypy 2.4)
+        args: [--disable-plugins, mypy, --]
 
   # YAML files
   - repo: https://github.com/adrienverge/yamllint
