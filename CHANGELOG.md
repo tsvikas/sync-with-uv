@@ -15,7 +15,7 @@ All notable changes to this project will be documented in this file.
 
 ### Bug Fixes
 
-- Preserve quotes around YAML `rev` values, so a quoted revision that already matches `uv.lock` is left unchanged and keeps its `v` prefix
+- Preserve quotes around YAML `rev` values, so a quoted revision that already matches `uv.lock` is left unchanged and keeps its `v` prefix.
 
 ## [0.6.0] - 2026-07-14
 
