@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### New Features
+
+- **Keep frozen revisions frozen**:
+  A `rev` pinned to a commit hash with a `# frozen: <tag>` comment, as written by `prek update --freeze`
+  or `pre-commit autoupdate --freeze`, now stays pinned to a hash.
+  Previously, the hash was replaced with a tag.
+
 ## [0.7.0] - 2026-11-28
 
 ### Breaking Changes
