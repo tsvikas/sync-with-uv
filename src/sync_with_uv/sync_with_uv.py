@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal, NamedTuple
 
 from sync_with_uv.dependency_line import DepLineChange, sync_dependency_line
+from sync_with_uv.frozen_rev import find_frozen_tag, resolve_tag
 from sync_with_uv.repo_data import repo_to_package, repo_to_version_template
 
 
@@ -69,6 +70,41 @@ def _repo_header_package(
     return package
 
 
+def _sync_rev_line(
+    line: str,
+    rev_span: tuple[int, int],
+    repo_url: str,
+    version: str,
+    version_template: str | None,
+) -> tuple[str, bool | tuple[str, str]]:
+    """Sync a ``rev`` line with a version from uv.lock.
+
+    A frozen revision (a commit hash with a ``# frozen: <tag>`` comment) stays
+    frozen: its tag is compared with the version, and the hash is looked up in
+    the remote repository only if the tag has to change.
+
+    Returns:
+        The synced line, and its entry for :attr:`Changes.repos`.
+    """
+    rev_start, rev_end = rev_span
+    frozen_span = find_frozen_tag(line, rev_end, line[rev_start:rev_end])
+    version_start, version_end = frozen_span or rev_span
+    current_version = line[version_start:version_end]
+    if version_template is None:
+        version_template = (
+            "v${version}" if current_version.startswith("v") else "${version}"
+        )
+    target_version = version_template.replace("${version}", version)
+    if current_version == target_version:
+        return line, True
+    line_fixed = line[:version_start] + target_version + line[version_end:]
+    if frozen_span:
+        # The comment is after the hash, so the hash is still in its place.
+        commit_hash = resolve_tag(repo_url, target_version)
+        line_fixed = line_fixed[:rev_start] + commit_hash + line_fixed[rev_end:]
+    return line_fixed, (current_version, target_version)
+
+
 def process_config_text(
     config_text: str,
     uv_data: dict[str, str],
@@ -82,6 +118,8 @@ def process_config_text(
     Shared implementation for both .pre-commit-config.yaml and prek.toml.
 
     The ``rev`` field of every repo linked to a uv.lock package is synced.
+    A ``rev`` frozen to a commit hash stays frozen, which needs network access
+    when its version changes.
     In addition, any dependency line (such as an ``additional_dependencies``
     entry) that carries a ``# sync-with-uv`` pragma comment is pinned to the
     exact uv.lock version, adding an ``==`` specifier if the dependency has
@@ -105,7 +143,8 @@ def process_config_text(
 
     Raises:
         ValueError: If a ``# sync-with-uv`` line has no dependency to sync, or
-            its package is not present in uv.lock.
+            its package is not present in uv.lock. Also if the commit hash of
+            a frozen ``rev`` cannot be found.
     """
     repo_header_re = {
         "yaml": re.compile(r"^\s*-\s*repo\s*:\s*(?P<repo_url>\S*).*$"),
@@ -138,25 +177,14 @@ def process_config_text(
             )
         elif package and package in uv_data and (repo_rev := repo_rev_re.match(line)):
             assert repo_url is not None  # noqa: S101
-            version_template = repo_to_version_template(repo_url, user_version_mappings)
-            current_version = repo_rev.group("repo_rev")
-            if version_template is None:
-                version_template = (
-                    "v${version}"
-                    if current_version and current_version[0] == "v"
-                    else "${version}"
-                )
-            target_version = version_template.replace("${version}", uv_data[package])
-            line_fixed = (
-                line[: repo_rev.start("repo_rev")]
-                + target_version
-                + line[repo_rev.end("repo_rev") :]
+            line_fixed, repo_changes[package] = _sync_rev_line(
+                line,
+                repo_rev.span("repo_rev"),
+                repo_url,
+                uv_data[package],
+                repo_to_version_template(repo_url, user_version_mappings),
             )
             new_lines.append(line_fixed)
-            repo_changes[package] = current_version == target_version or (
-                current_version,
-                target_version,
-            )
             continue  # don't add the line twice
         elif (dep_result := sync_dependency_line(line, uv_data)) is not None:
             if isinstance(dep_result, str):

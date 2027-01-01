@@ -102,6 +102,19 @@ The package name, extras (like `black[jupyter]`), environment markers
 Because the pragma is an explicit request to sync a line,
 the tool errors (exit code 123) when an annotated line cannot be synced.
 
+## Frozen revisions
+
+Revisions that are pinned to a commit hash, by `prek update --freeze` or `pre-commit autoupdate --freeze`,
+stay pinned to a hash.
+The tool compares the tag in the `# frozen:` comment with `uv.lock`, and updates both the tag and the hash:
+
+```yaml
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: 3db93a2be6f214ed722bf7bce095ec1b1715422a  # frozen: v0.14.2
+```
+
+Finding the new hash requires `git` and network access, but only when the version changes.
+
 ## Advanced Configuration
 
 The tool works out of the box with popular tools like black, ruff, and mypy,

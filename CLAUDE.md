@@ -54,6 +54,7 @@ src/sync_with_uv/
 ├── cli.py              # Cyclopts-based CLI interface with diff/check/write modes
 ├── sync_with_uv.py     # Core logic for parsing uv.lock and updating configs
 ├── dependency_line.py  # Parsing/pinning of `# sync-with-uv` dependency lines
+├── frozen_rev.py       # Hash-pinned revs with a `# frozen: <tag>` comment
 ├── repo_data.py        # Mapping tables for GitHub repo URLs to package names
 ├── __init__.py         # Package initialization
 ├── __main__.py         # Module entry point (python -m sync_with_uv)
